@@ -10,34 +10,58 @@ func NewList() *List {
 	}
 }
 
-func (l *List) AddTask(task Task) {
+func (l *List) AddTask(task Task) error {
+	if _, ok := l.tasks[task.Title]; ok {
+		return ErrorTaskAlreadyExists
+	}
+
 	l.tasks[task.Title] = task
+
+	return nil
 }
 
 func (l *List) ListTasks() map[string]Task {
-	return l.tasks
+	temp := make(map[string]Task, len(l.tasks))
+
+	for k, v := range l.tasks {
+		temp[k] = v
+	}
+
+	return temp
 }
 
-func (l *List) CompleteTask(title string) string {
+func (l *List) ListNotCompletedTasks() map[string]Task {
+	temp := make(map[string]Task, len(l.tasks))
+
+	for k, v := range l.tasks {
+		if !v.IsCompleted {
+			temp[k] = v
+		}
+	}
+
+	return temp
+}
+
+func (l *List) CompleteTask(title string) error {
 	task, ok := l.tasks[title]
 	if !ok {
-		return taskNotFound
+		return ErrorTaskNotFound
 	}
 
 	task.Complete()
 
 	l.tasks[title] = task
 
-	return ""
+	return nil
 }
 
-func (l *List) DeleteTask(title string) string {
+func (l *List) DeleteTask(title string) error {
 	_, ok := l.tasks[title]
 	if !ok {
-		return taskNotFound
+		return ErrorTaskNotFound
 	}
 
 	delete(l.tasks, title)
 
-	return ""
+	return nil
 }
