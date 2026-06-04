@@ -20,6 +20,15 @@ func (l *List) AddTask(task Task) error {
 	return nil
 }
 
+func (l *List) GetTask(id int64) (Task, error) {
+	task, ok := l.tasks[id]
+	if !ok {
+		return Task{}, ErrorTaskNotFound
+	}
+
+	return task, nil
+}
+
 func (l *List) ListTasks() map[int64]Task {
 	temp := make(map[int64]Task, len(l.tasks))
 

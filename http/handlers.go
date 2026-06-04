@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"net/http"
 	"rest-api/todo"
-	"time"
+	"strconv"
+
+	"github.com/gorilla/mux"
 )
 
 type HTTPHandlers struct {
@@ -23,29 +25,20 @@ func (h *HTTPHandlers) HandleCreateTask(w http.ResponseWriter, r *http.Request) 
 	taskTDO := TaskDTO{}
 
 	if err := json.NewDecoder(r.Body).Decode(&taskTDO); err != nil {
-		errDTO := ErrorDTO{
-			Message: err.Error(),
-			Time:    time.Now(),
-		}
+		errDTO := NewErrorDTO(err)
 		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
 		return
 	}
 
 	if err := taskTDO.ValidateCreate(); err != nil {
-		errDTO := ErrorDTO{
-			Message: err.Error(),
-			Time:    time.Now(),
-		}
+		errDTO := NewErrorDTO(err)
 		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
 		return
 	}
 
 	todoTask := todo.NewTask(taskTDO.Title, taskTDO.Description)
 	if err := h.todoList.AddTask(todoTask); err != nil {
-		errDTO := ErrorDTO{
-			Message: err.Error(),
-			Time:    time.Now(),
-		}
+		errDTO := NewErrorDTO(err)
 
 		if errors.Is(err, todo.ErrorTaskAlreadyExists) {
 			http.Error(w, errDTO.ToString(), http.StatusConflict)
@@ -68,7 +61,45 @@ func (h *HTTPHandlers) HandleCreateTask(w http.ResponseWriter, r *http.Request) 
 }
 
 func (h *HTTPHandlers) HandleGetTask(w http.ResponseWriter, r *http.Request) {
+	idRaw, _ := mux.Vars(r)["id"]
+	//не нужно тк id точно есть
+	//if !ok {
+	//	errDTO := ErrorDTO{
+	//		Message: "Missing id parameter",
+	//		Time:    time.Now(),
+	//	}
+	//	http.Error(w, errDTO.ToString(), http.StatusBadRequest)
+	//	return
+	//}
 
+	id, err := strconv.Atoi(idRaw)
+	if err != nil {
+		errDTO := NewErrorDTO(err)
+		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
+		return
+	}
+
+	task, err := h.todoList.GetTask(int64(id))
+	if err != nil {
+		errDTO := NewErrorDTO(err)
+		if errors.Is(err, todo.ErrorTaskNotFound) {
+			http.Error(w, errDTO.ToString(), http.StatusNotFound)
+		} else {
+			http.Error(w, errDTO.ToString(), http.StatusInternalServerError)
+		}
+		return
+	}
+
+	b, err := json.MarshalIndent(task, "", "    ")
+	if err != nil {
+		panic(err)
+	}
+
+	w.WriteHeader(http.StatusOK)
+	_, err = w.Write(b)
+	if err != nil {
+		fmt.Println("Failed to write response", err)
+	}
 }
 
 func (h *HTTPHandlers) HandleGetAllTasks(w http.ResponseWriter, r *http.Request) {

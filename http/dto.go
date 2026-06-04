@@ -27,6 +27,13 @@ type ErrorDTO struct {
 	Time    time.Time
 }
 
+func NewErrorDTO(err error) *ErrorDTO {
+	return &ErrorDTO{
+		Message: err.Error(),
+		Time:    time.Now(),
+	}
+}
+
 func (e *ErrorDTO) ToString() string {
 	bytes, err := json.MarshalIndent(e, "", "    ")
 	if err != nil {
