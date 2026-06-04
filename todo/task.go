@@ -3,6 +3,7 @@ package todo
 import "time"
 
 type Task struct {
+	ID          int64
 	Title       string
 	Description string
 	IsCompleted bool
@@ -13,6 +14,7 @@ type Task struct {
 
 func NewTask(title, description string) Task {
 	return Task{
+		ID:          generateNextID(),
 		Title:       title,
 		Description: description,
 		IsCompleted: false,
@@ -20,6 +22,10 @@ func NewTask(title, description string) Task {
 		CreatedAt:   time.Now(),
 		CompletedAt: nil,
 	}
+}
+
+func generateNextID() int64 {
+	return time.Now().UnixMicro()
 }
 
 func (t *Task) Complete() {

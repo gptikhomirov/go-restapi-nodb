@@ -1,27 +1,27 @@
 package todo
 
 type List struct {
-	tasks map[string]Task
+	tasks map[int64]Task
 }
 
 func NewList() *List {
 	return &List{
-		tasks: make(map[string]Task),
+		tasks: make(map[int64]Task),
 	}
 }
 
 func (l *List) AddTask(task Task) error {
-	if _, ok := l.tasks[task.Title]; ok {
+	if _, ok := l.tasks[task.ID]; ok {
 		return ErrorTaskAlreadyExists
 	}
 
-	l.tasks[task.Title] = task
+	l.tasks[task.ID] = task
 
 	return nil
 }
 
-func (l *List) ListTasks() map[string]Task {
-	temp := make(map[string]Task, len(l.tasks))
+func (l *List) ListTasks() map[int64]Task {
+	temp := make(map[int64]Task, len(l.tasks))
 
 	for k, v := range l.tasks {
 		temp[k] = v
@@ -30,8 +30,8 @@ func (l *List) ListTasks() map[string]Task {
 	return temp
 }
 
-func (l *List) ListNotCompletedTasks() map[string]Task {
-	temp := make(map[string]Task, len(l.tasks))
+func (l *List) ListNotCompletedTasks() map[int64]Task {
+	temp := make(map[int64]Task, len(l.tasks))
 
 	for k, v := range l.tasks {
 		if !v.IsCompleted {
@@ -42,26 +42,26 @@ func (l *List) ListNotCompletedTasks() map[string]Task {
 	return temp
 }
 
-func (l *List) CompleteTask(title string) error {
-	task, ok := l.tasks[title]
+func (l *List) CompleteTask(ID int64) error {
+	task, ok := l.tasks[ID]
 	if !ok {
 		return ErrorTaskNotFound
 	}
 
 	task.Complete()
 
-	l.tasks[title] = task
+	l.tasks[ID] = task
 
 	return nil
 }
 
-func (l *List) DeleteTask(title string) error {
-	_, ok := l.tasks[title]
+func (l *List) DeleteTask(ID int64) error {
+	_, ok := l.tasks[ID]
 	if !ok {
 		return ErrorTaskNotFound
 	}
 
-	delete(l.tasks, title)
+	delete(l.tasks, ID)
 
 	return nil
 }
