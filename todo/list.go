@@ -1,7 +1,10 @@
 package todo
 
+import "sync"
+
 type List struct {
 	tasks map[int64]Task
+	mtx   sync.RWMutex
 }
 
 func NewList() *List {
@@ -11,17 +14,23 @@ func NewList() *List {
 }
 
 func (l *List) AddTask(task Task) error {
-	if _, ok := l.tasks[task.ID]; ok {
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
+
+	if _, ok := l.tasks[task.ID]; ok { // shared read
 		return ErrorTaskAlreadyExists
 	}
 
-	l.tasks[task.ID] = task
+	l.tasks[task.ID] = task // shared write
 
 	return nil
 }
 
 func (l *List) GetTask(id int64) (Task, error) {
-	task, ok := l.tasks[id]
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
+
+	task, ok := l.tasks[id] // shared read
 	if !ok {
 		return Task{}, ErrorTaskNotFound
 	}
@@ -30,7 +39,10 @@ func (l *List) GetTask(id int64) (Task, error) {
 }
 
 func (l *List) ListTasks() map[int64]Task {
-	temp := make(map[int64]Task, len(l.tasks))
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
+
+	temp := make(map[int64]Task, len(l.tasks)) // shared read
 
 	for k, v := range l.tasks {
 		temp[k] = v
@@ -40,7 +52,10 @@ func (l *List) ListTasks() map[int64]Task {
 }
 
 func (l *List) ListUncompletedTasks() map[int64]Task {
-	temp := make(map[int64]Task, len(l.tasks))
+	l.mtx.RLock()
+	defer l.mtx.RUnlock()
+
+	temp := make(map[int64]Task, len(l.tasks)) // shared read
 
 	for k, v := range l.tasks {
 		if !v.IsCompleted {
@@ -52,25 +67,30 @@ func (l *List) ListUncompletedTasks() map[int64]Task {
 }
 
 func (l *List) CompleteTask(ID int64, isCompleted bool) (*Task, error) {
-	task, ok := l.tasks[ID]
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
+
+	task, ok := l.tasks[ID] // shared read
 	if !ok {
 		return nil, ErrorTaskNotFound
 	}
 
 	task.Complete(isCompleted)
 
-	l.tasks[ID] = task
+	l.tasks[ID] = task // shared write
 
 	return &task, nil
 }
 
 func (l *List) DeleteTask(ID int64) error {
-	_, ok := l.tasks[ID]
-	if !ok {
+	l.mtx.Lock()
+	defer l.mtx.Unlock()
+
+	if _, ok := l.tasks[ID]; !ok { // shared read
 		return ErrorTaskNotFound
 	}
 
-	delete(l.tasks, ID)
+	delete(l.tasks, ID) // shared write
 
 	return nil
 }

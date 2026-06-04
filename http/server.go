@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -22,8 +23,8 @@ func (s *Server) Start(ctx context.Context) error {
 
 	router.Path("/tasks").Methods("POST").HandlerFunc(s.HTTPHandlers.HandleCreateTask)
 	router.Path("/tasks/{id}").Methods("GET").HandlerFunc(s.HTTPHandlers.HandleGetTask)
-	router.Path("/tasks").Methods("GET").HandlerFunc(s.HTTPHandlers.HandleGetAllTasks)
 	router.Path("/tasks").Methods("GET").Queries("completed", "true").HandlerFunc(s.HTTPHandlers.HandleGetAllUncompleted)
+	router.Path("/tasks").Methods("GET").HandlerFunc(s.HTTPHandlers.HandleGetAllTasks)
 	router.Path("/tasks/{id}").Methods("PATCH").HandlerFunc(s.HTTPHandlers.HandleCompleteTask)
 	router.Path("/tasks/{id}").Methods("DELETE").HandlerFunc(s.HTTPHandlers.HandleDeleteTask)
 
@@ -37,5 +38,13 @@ func (s *Server) Start(ctx context.Context) error {
 		server.Shutdown(ctx)
 	}()
 
-	return server.ListenAndServe()
+	if err := server.ListenAndServe(); err != nil {
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+
+		return err
+	}
+
+	return nil
 }
