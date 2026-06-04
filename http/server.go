@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -16,7 +17,7 @@ func NewServer(handlers *Handlers) *Server {
 	}
 }
 
-func (s *Server) Start() error {
+func (s *Server) Start(ctx context.Context) error {
 	router := mux.NewRouter()
 
 	router.Path("/tasks").Methods("POST").HandlerFunc(s.HTTPHandlers.HandleCreateTask)
@@ -30,6 +31,11 @@ func (s *Server) Start() error {
 		Addr:    ":8080",
 		Handler: router,
 	}
+
+	go func() {
+		<-ctx.Done()
+		server.Shutdown(ctx)
+	}()
 
 	return server.ListenAndServe()
 }

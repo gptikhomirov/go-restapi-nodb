@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"os"
+	"os/signal"
 	"rest-api/http"
 	"rest-api/todo"
+	"syscall"
 )
 
 func spawnTasks(list *todo.List) {
@@ -31,7 +35,10 @@ func main() {
 	handlers := http.NewHandlers(todoList)
 	server := http.NewServer(handlers)
 
-	err := server.Start()
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+
+	err := server.Start(ctx)
 	if err != nil {
 		log.Fatal("Cannot start server: ", err)
 	}
