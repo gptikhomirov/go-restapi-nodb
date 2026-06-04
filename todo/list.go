@@ -1,6 +1,9 @@
 package todo
 
-import "sync"
+import (
+	"log"
+	"sync"
+)
 
 type List struct {
 	tasks map[int64]Task
@@ -75,6 +78,7 @@ func (l *List) CompleteTask(ID int64, isCompleted bool) (*Task, error) {
 		return nil, ErrorTaskNotFound
 	}
 
+	log.Println(ID, isCompleted)
 	task.Complete(isCompleted)
 
 	l.tasks[ID] = task // shared write

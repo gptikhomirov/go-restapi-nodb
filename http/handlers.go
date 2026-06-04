@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"rest-api/todo"
 	"strconv"
@@ -121,10 +122,15 @@ func (h *Handlers) HandleGetAllUncompleted(w http.ResponseWriter, r *http.Reques
 
 func (h *Handlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request) {
 	taskCompleteDTO := TaskCompleteDTO{}
-	if err := json.NewDecoder(r.Body).Decode(&taskCompleteDTO); err != nil {
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields() // не пропустит если "c" написать кириллицей и упадет
+	if err := decoder.Decode(&taskCompleteDTO); err != nil {
 		errDTO := NewErrorDTO(err)
 		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
+		return
 	}
+
+	log.Println(taskCompleteDTO)
 
 	id, err := getID(r)
 	if err != nil {
