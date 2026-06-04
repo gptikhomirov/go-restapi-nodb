@@ -22,6 +22,15 @@ func (t *TaskDTO) ValidateCreate() error {
 	return nil
 }
 
+type TaskCompleteDTO struct {
+	Completed bool
+}
+
+type TaskCompleteResponseDTO struct {
+	TaskDTO
+	TaskCompleteDTO
+}
+
 type ErrorDTO struct {
 	Message string
 	Time    time.Time

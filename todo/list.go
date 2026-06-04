@@ -39,7 +39,7 @@ func (l *List) ListTasks() map[int64]Task {
 	return temp
 }
 
-func (l *List) ListNotCompletedTasks() map[int64]Task {
+func (l *List) ListUncompletedTasks() map[int64]Task {
 	temp := make(map[int64]Task, len(l.tasks))
 
 	for k, v := range l.tasks {
@@ -51,17 +51,17 @@ func (l *List) ListNotCompletedTasks() map[int64]Task {
 	return temp
 }
 
-func (l *List) CompleteTask(ID int64) error {
+func (l *List) CompleteTask(ID int64, isCompleted bool) (*Task, error) {
 	task, ok := l.tasks[ID]
 	if !ok {
-		return ErrorTaskNotFound
+		return nil, ErrorTaskNotFound
 	}
 
-	task.Complete()
+	task.Complete(isCompleted)
 
 	l.tasks[ID] = task
 
-	return nil
+	return &task, nil
 }
 
 func (l *List) DeleteTask(ID int64) error {

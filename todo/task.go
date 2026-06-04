@@ -28,9 +28,13 @@ func generateNextID() int64 {
 	return time.Now().UnixMicro()
 }
 
-func (t *Task) Complete() {
+func (t *Task) Complete(isCompleted bool) {
 	completedTime := time.Now()
 
-	t.IsCompleted = true
-	t.CompletedAt = &completedTime
+	t.IsCompleted = isCompleted
+	if isCompleted {
+		t.CompletedAt = &completedTime
+	} else {
+		t.CompletedAt = nil
+	}
 }

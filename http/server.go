@@ -6,17 +6,17 @@ import (
 	"github.com/gorilla/mux"
 )
 
-type HTTPServer struct {
-	HTTPHandlers *HTTPHandlers
+type Server struct {
+	HTTPHandlers *Handlers
 }
 
-func NewHTTPServer(handlers *HTTPHandlers) *HTTPServer {
-	return &HTTPServer{
+func NewServer(handlers *Handlers) *Server {
+	return &Server{
 		HTTPHandlers: handlers,
 	}
 }
 
-func (s *HTTPServer) Start() error {
+func (s *Server) Start() error {
 	router := mux.NewRouter()
 
 	router.Path("/tasks").Methods("POST").HandlerFunc(s.HTTPHandlers.HandleCreateTask)
