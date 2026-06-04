@@ -31,6 +31,10 @@ type TaskCompleteResponseDTO struct {
 	TaskCompleteDTO
 }
 
+type TaskDeleteResponseDTO struct {
+	ID int64
+}
+
 type ErrorDTO struct {
 	Message string
 	Time    time.Time

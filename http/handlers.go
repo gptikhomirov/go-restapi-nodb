@@ -61,25 +61,14 @@ func (h *Handlers) HandleCreateTask(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handlers) HandleGetTask(w http.ResponseWriter, r *http.Request) {
-	idRaw, _ := mux.Vars(r)["id"]
-	//не нужно тк id точно есть
-	//if !ok {
-	//	errDTO := ErrorDTO{
-	//		Message: "Missing id parameter",
-	//		Time:    time.Now(),
-	//	}
-	//	http.Error(w, errDTO.ToString(), http.StatusBadRequest)
-	//	return
-	//}
-
-	id, err := strconv.Atoi(idRaw)
+	id, err := getID(r)
 	if err != nil {
 		errDTO := NewErrorDTO(err)
 		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
 		return
 	}
 
-	task, err := h.todoList.GetTask(int64(id))
+	task, err := h.todoList.GetTask(id)
 	if err != nil {
 		errDTO := NewErrorDTO(err)
 		if errors.Is(err, todo.ErrorTaskNotFound) {
@@ -137,15 +126,14 @@ func (h *Handlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
 	}
 
-	idRaw, _ := mux.Vars(r)["id"]
-	id, err := strconv.Atoi(idRaw)
+	id, err := getID(r)
 	if err != nil {
 		errDTO := NewErrorDTO(err)
 		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
 		return
 	}
 
-	task, err := h.todoList.CompleteTask(int64(id), taskCompleteDTO.Completed)
+	task, err := h.todoList.CompleteTask(id, taskCompleteDTO.Completed)
 	if err != nil {
 		errDTO := NewErrorDTO(err)
 
@@ -175,10 +163,50 @@ func (h *Handlers) HandleCompleteTask(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *Handlers) HandleUpdateTask(w http.ResponseWriter, r *http.Request) {
+func (h *Handlers) HandleDeleteTask(w http.ResponseWriter, r *http.Request) {
+	id, err := getID(r)
+	if err != nil {
+		errDTO := NewErrorDTO(err)
+		http.Error(w, errDTO.ToString(), http.StatusBadRequest)
+		return
+	}
 
+	if err := h.todoList.DeleteTask(id); err != nil {
+		errDTO := NewErrorDTO(err)
+		if errors.Is(err, todo.ErrorTaskNotFound) {
+			http.Error(w, errDTO.ToString(), http.StatusNotFound)
+		} else {
+			http.Error(w, errDTO.ToString(), http.StatusInternalServerError)
+
+		}
+		return
+	}
+
+	response := TaskDeleteResponseDTO{ID: id}
+	b, err := json.MarshalIndent(response, "", "    ")
+
+	w.WriteHeader(http.StatusOK)
+	if _, err = w.Write(b); err != nil {
+		fmt.Println(ErrorFailedToWriteResponse, err)
+	}
 }
 
-func (h *Handlers) HandleDeleteTask(w http.ResponseWriter, r *http.Request) {
+func getID(r *http.Request) (int64, error) {
+	idRaw, _ := mux.Vars(r)["id"]
+	//не нужно тк id точно есть
+	//if !ok {
+	//	errDTO := ErrorDTO{
+	//		Message: "Missing id parameter",
+	//		Time:    time.Now(),
+	//	}
+	//	http.Error(w, errDTO.ToString(), http.StatusBadRequest)
+	//	return
+	//}
 
+	id, err := strconv.Atoi(idRaw)
+	if err != nil {
+		return 0, err
+	}
+
+	return int64(id), nil
 }

@@ -24,7 +24,6 @@ func (s *Server) Start() error {
 	router.Path("/tasks").Methods("GET").HandlerFunc(s.HTTPHandlers.HandleGetAllTasks)
 	router.Path("/tasks").Methods("GET").Queries("completed", "true").HandlerFunc(s.HTTPHandlers.HandleGetAllUncompleted)
 	router.Path("/tasks/{id}").Methods("PATCH").HandlerFunc(s.HTTPHandlers.HandleCompleteTask)
-	router.Path("/tasks/{id}").Methods("PUT").HandlerFunc(s.HTTPHandlers.HandleUpdateTask)
 	router.Path("/tasks/{id}").Methods("DELETE").HandlerFunc(s.HTTPHandlers.HandleDeleteTask)
 
 	return http.ListenAndServe(":8080", router)
