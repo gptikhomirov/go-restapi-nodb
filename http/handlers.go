@@ -56,7 +56,7 @@ func (h *HTTPHandlers) HandleCreateTask(w http.ResponseWriter, r *http.Request) 
 
 	w.WriteHeader(http.StatusCreated)
 	if _, err = w.Write(b); err != nil {
-		fmt.Println("Failed to write response", err)
+		fmt.Println(ErrorFailedToWriteResponse, err)
 	}
 }
 
@@ -98,12 +98,23 @@ func (h *HTTPHandlers) HandleGetTask(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, err = w.Write(b)
 	if err != nil {
-		fmt.Println("Failed to write response", err)
+		fmt.Println(ErrorFailedToWriteResponse, err)
 	}
 }
 
 func (h *HTTPHandlers) HandleGetAllTasks(w http.ResponseWriter, r *http.Request) {
+	m := h.todoList.ListTasks()
 
+	b, err := json.MarshalIndent(m, "", "    ")
+	if err != nil {
+		panic(err)
+	}
+
+	w.WriteHeader(http.StatusOK)
+	_, err = w.Write(b)
+	if err != nil {
+		fmt.Println(ErrorFailedToWriteResponse, err)
+	}
 }
 
 func (h *HTTPHandlers) HandleGetAllUncompleted(w http.ResponseWriter, r *http.Request) {
