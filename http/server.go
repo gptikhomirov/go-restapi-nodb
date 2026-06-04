@@ -26,5 +26,10 @@ func (s *Server) Start() error {
 	router.Path("/tasks/{id}").Methods("PATCH").HandlerFunc(s.HTTPHandlers.HandleCompleteTask)
 	router.Path("/tasks/{id}").Methods("DELETE").HandlerFunc(s.HTTPHandlers.HandleDeleteTask)
 
-	return http.ListenAndServe(":8080", router)
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: router,
+	}
+
+	return server.ListenAndServe()
 }
